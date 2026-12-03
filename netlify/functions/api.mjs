@@ -13,6 +13,10 @@ Burlas comuns em Portugal: "Olá pai/mãe, mudei de número"; encomendas dos CTT
 
 Verifica sobretudo se o endereço dos links pertence mesmo à entidade indicada, se pedem dinheiro, códigos ou dados pessoais, e se criam urgência. Mensagens legítimas também têm links, códigos e prazos: não exageres o risco.
 
+Links curtos oficiais, confirmados: vfpt.pt e os seus subdomínios, como app.vfpt.pt (Vodafone). Não são sinal de burla. Endereços apenas parecidos, como vfpt-pagamentos.com, não são oficiais.
+
+Um aviso de fatura em atraso com referência Multibanco é normal quando todos os links são oficiais: risco baixo, mas aconselha a confirmar o valor na aplicação ou área de cliente antes de pagar.
+
 Risco, de 0 a 100: 0-34 sem sinais relevantes de burla; 35-69 suspeita, confirmar antes de agir; 70-100 quase de certeza burla.
 
 Responde em português de Portugal, com palavras simples que qualquer pessoa entenda. Se o texto não for uma mensagem, diz isso em "explanation" e usa risco 35.`;

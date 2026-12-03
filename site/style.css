@@ -37,8 +37,9 @@ button, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; }
 :focus-visible, input:focus-visible + label { outline: 3px solid var(--tape); outline-offset: 3px; }
 
-.quota { padding: 12px 0; font-size: 1rem; }
-.quota strong { font-size: 1.25rem; }
+.counts { display: flex; justify-content: space-between; gap: 16px; min-height: 76px; padding: 12px 0; font-size: 1rem; line-height: 1.35; white-space: pre-line; }
+.counts strong { font-size: 1.25rem; }
+#total { flex: none; text-align: right; }
 
 header { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1.375rem; font-weight: 700; }
 #install { margin-left: auto; min-height: 44px; padding: 0 18px; border-radius: 22px; background: #fff; color: var(--ink); font-size: 1rem; font-weight: 600; }

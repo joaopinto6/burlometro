@@ -45,18 +45,38 @@ function californiaTime() {
 
 // Each analysis is its own entry, "day/ip/id", and the count is how many there are.
 // Simultaneous requests can go over the limit by one or two, but never lose count.
+// A finished day is kept as one entry, "total/day/count", and its other entries are deleted.
 async function readUsage() {
   const store = getStore({ name: 'uses', consistency: 'strong' });
   const { day, resets_at } = californiaTime();
   const { blobs } = await store.list();
   const keys = blobs.map(({ key }) => key);
-  const today = keys.filter((key) => key.startsWith(`${day}/`));
-  const googleSaysNo = today.includes(`${day}/google-limit`);
+
+  const today = keys.filter((key) => key.startsWith(`${day}/`) && key !== `${day}/google-limit`);
+  const old = keys.filter((key) => !key.startsWith(`${day}/`) && !key.startsWith('total/'));
+  const googleSaysNo = keys.includes(`${day}/google-limit`);
+
+  const saved = {};
+  for (const key of keys.filter((name) => name.startsWith('total/'))) {
+    const [, date, count] = key.split('/');
+    saved[date] = Math.max(saved[date] ?? 0, Number(count));
+  }
+  const unsaved = {};
+  for (const key of old.filter((name) => !name.endsWith('/google-limit'))) {
+    const [date] = key.split('/');
+    if (!(date in saved)) unsaved[date] = (unsaved[date] ?? 0) + 1;
+  }
+  const total = [...Object.values(saved), ...Object.values(unsaved), today.length].reduce((sum, count) => sum + count, 0);
+
   return {
-    store, day, today,
-    old: keys.filter((key) => !key.startsWith(`${day}/`)),
-    quota: { remaining: googleSaysNo ? 0 : Math.max(0, DAILY_LIMIT - today.length), limit: DAILY_LIMIT, resets_at },
+    store, day, today, old, unsaved,
+    quota: { remaining: googleSaysNo ? 0 : Math.max(0, DAILY_LIMIT - today.length), limit: DAILY_LIMIT, resets_at, total },
   };
+}
+
+async function tidyUp({ store, old, unsaved }) {
+  await Promise.all(Object.entries(unsaved).map(([date, count]) => store.set(`total/${date}/${count}`, '')));
+  await Promise.all(old.map((key) => store.delete(key))); // IPs are not kept past the day
 }
 
 async function askGemini(message, apiKey, retryDelays = [1000, 3000]) {
@@ -83,7 +103,8 @@ async function askGemini(message, apiKey, retryDelays = [1000, 3000]) {
 }
 
 export default async (request, context) => {
-  const { store, day, today, old, quota } = await readUsage();
+  const usage = await readUsage();
+  const { store, day, today, quota } = usage;
   if (request.method === 'GET') return Response.json(quota);
 
   const fail = (error, status) => Response.json({ error, quota }, { status });
@@ -102,14 +123,19 @@ export default async (request, context) => {
     return fail('Já fez muitas análises hoje. Volte amanhã.', 429);
   }
 
-  await store.set(`${day}/${context.ip}/${crypto.randomUUID()}`, '');
+  const entry = `${day}/${context.ip}/${crypto.randomUUID()}`;
+  await store.set(entry, '');
   quota.remaining -= 1;
-  context.waitUntil(Promise.all(old.map((key) => store.delete(key)))); // IPs are not kept past the day
+  quota.total += 1;
+  context.waitUntil(tidyUp(usage));
 
   try {
     return Response.json({ ...await askGemini(message, apiKey), quota });
   } catch (error) {
     console.error(error.message, error.body ?? '');
+    await store.delete(entry); // nothing was analysed, so it doesn't count
+    quota.remaining += 1;
+    quota.total -= 1;
     if (error.status !== 429) return fail('Não foi possível analisar a mensagem. Tente outra vez.', 502);
     if (!error.body.includes('PerDay')) return fail('Há muita gente a usar o Burlómetro. Tente daqui a um minuto.', 429);
     await store.set(`${day}/google-limit`, '');

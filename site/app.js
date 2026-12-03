@@ -1,13 +1,18 @@
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 
-// Requests left today
+// Requests left today, and messages analysed ever
 
-function showQuota({ remaining, resets_at }) {
-  const count = document.createElement('strong');
-  count.textContent = remaining;
+function bold(number) {
+  const element = document.createElement('strong');
+  element.textContent = number.toLocaleString('pt-PT');
+  return element;
+}
+
+function showQuota({ remaining, resets_at, total }) {
+  $('total').replaceChildren(bold(total), total === 1 ? ' mensagem\nanalisada até hoje' : ' mensagens\nanalisadas até hoje');
   if (remaining > 0) {
-    $('quota').replaceChildren('A comunidade ainda tem ', count, remaining === 1 ? ' análise hoje' : ' análises hoje');
+    $('quota').replaceChildren(remaining === 1 ? 'Resta ' : 'Restam ', bold(remaining), remaining === 1 ? ' análise' : ' análises', '\nhoje para a comunidade');
   } else {
     const time = new Date(resets_at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
     $('quota').textContent = `As análises de hoje acabaram. Voltam às ${time}.`;

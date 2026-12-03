@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Burlómetro: veja se uma mensagem é burla</title>
+  <meta name="description" content="Recebeu um SMS, email ou WhatsApp estranho? Cole a mensagem ou uma captura de ecrã e veja se é burla. Grátis e sem registo.">
+  <link rel="canonical" href="https://burlometro.netlify.app/">
+  <meta name="theme-color" content="#0e4b35">
+
+  <meta property="og:title" content="Burlómetro: veja se uma mensagem é burla">
+  <meta property="og:description" content="Cole a mensagem ou uma captura de ecrã. Grátis e sem registo.">
+  <meta property="og:image" content="https://burlometro.netlify.app/icons/share.png">
+  <meta property="og:url" content="https://burlometro.netlify.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_PT">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <p class="quota" id="quota">&nbsp;</p>
+
+  <header>
+    <img src="/logo.svg" alt="" width="40" height="40">
+    <span>Burlómetro</span>
+    <button type="button" id="install" hidden>Instalar</button>
+  </header>
+  <p id="install-help" hidden>No Safari, toque em Partilhar e depois em «Adicionar ao ecrã principal».</p>
+
+  <main>
+    <h1>Será burla?</h1>
+
+    <form id="form">
+      <label for="message">Cole aqui a mensagem</label>
+      <textarea id="message" rows="5" placeholder="Olá mãe, mudei de número…"></textarea>
+      <div class="actions">
+        <input type="file" id="file" accept="image/*">
+        <label for="file" id="file-label">Usar imagem</label>
+        <button id="submit">Analisar</button>
+      </div>
+    </form>
+
+    <div class="scale" id="scale" aria-hidden="true">
+      <div class="tape"><div class="marks">
+        <b>10</b><b>20</b><b>30</b><b>40</b><b>50</b><b>60</b><b>70</b><b>80</b><b>90</b>
+      </div></div>
+    </div>
+    <div class="zones" aria-hidden="true"><span>Sem sinais</span><span>Suspeita</span><span>Burla</span></div>
+
+    <p class="error" id="error" role="alert"></p>
+
+    <section id="result" aria-live="polite" hidden>
+      <h2 id="verdict"></h2>
+      <p id="explanation"></p>
+      <ul id="signs"></ul>
+      <p class="advice" id="advice"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Já pagou ou deu os seus dados?</strong> Ligue já ao seu banco. Para ajuda gratuita nos dias úteis, ligue para a Linha Internet Segura: <a class="phone" href="tel:+351800219090">800 21 90 90</a>.</p>
+    <p>A análise é feita pelo Google Gemini, que recebe o texto da mensagem e pode enganar-se. As imagens não saem do seu aparelho. O Burlómetro não guarda mensagens. <a href="https://github.com/joaopinto6/burlometro">Ver o código</a></p>
+  </footer>
+</body>
+</html>

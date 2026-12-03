@@ -62,6 +62,12 @@ test("Google's daily limit empties the count, a busy minute does not", async () 
   assert.equal(calls, 0);
 });
 
+test('tries again when Gemini is overloaded', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', (callback) => callback());
+  assert.equal((await ask({ reply: { status: 503, body: '' } })).status, 502);
+  assert.equal(calls, 3);
+});
+
 test('an empty message is free', async () => {
   assert.equal((await ask({ message: ' ' })).quota.remaining, 500);
 });

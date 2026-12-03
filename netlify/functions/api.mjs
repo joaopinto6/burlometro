@@ -59,7 +59,7 @@ async function readUsage() {
   };
 }
 
-async function askGemini(message, apiKey) {
+async function askGemini(message, apiKey, retryDelays = [1000, 3000]) {
   const response = await fetch(GEMINI_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
@@ -68,8 +68,13 @@ async function askGemini(message, apiKey) {
       contents: [{ role: 'user', parts: [{ text: `Mensagem a analisar:\n${message}` }] }],
       generationConfig: { responseMimeType: 'application/json', responseJsonSchema: SCHEMA },
     }),
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(15_000),
   });
+  if (response.status === 503 && retryDelays.length) { // Gemini is briefly overloaded
+    const [delay, ...rest] = retryDelays;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    return askGemini(message, apiKey, rest);
+  }
   if (!response.ok) throw Object.assign(new Error(`Gemini ${response.status}`), { status: response.status, body: await response.text() });
   const { candidates } = await response.json();
   const text = candidates[0].content.parts.filter((part) => !part.thought).map((part) => part.text).join('');
